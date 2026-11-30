@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permaculture Garden – Fruit Tree Irrigation | HORT 54C Final Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@400;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#405a2b;      /* titles */
+    --green-2:#5d7a3c;
+    --sage:#6c7f70;       /* grey-green tiles */
+    --sage-lt:#c8d3a4;    /* light olive tiles */
+    --cream:#eef2c8;      /* subtitle bar */
+    --gold:#f4c74a;
+    --gold-lt:#fbe7a1;
+    --ink:#33402a;
+    --muted:#6b7563;
+    --white:#ffffff;
+    --W:1600px; --H:900px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#e9ecdf;overflow:hidden;font-family:"Barlow",system-ui,sans-serif;color:var(--ink)}
+  #viewport{position:fixed;inset:0}
+  #deck{width:var(--W);height:var(--H);position:absolute;left:50%;top:50%;transform-origin:center center}
+  .slide{position:absolute;inset:0;background:var(--white);overflow:hidden;opacity:0;visibility:hidden;transition:opacity .35s ease;
+         box-shadow:0 10px 40px rgba(40,60,20,.18);padding:80px 110px}
+  .slide.active{opacity:1;visibility:visible}
+
+  /* type */
+  h1,h2{font-family:"Passion One","Impact",sans-serif;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.01em;line-height:.95}
+  h1{font-size:118px}
+  h2{font-size:76px;margin-bottom:14px}
+  h3{font-family:"Barlow";font-weight:700;font-size:28px;color:var(--green);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+  p,li{font-size:27px;line-height:1.38}
+  .bar{display:inline-block;background:var(--cream);color:var(--green);font-weight:500;font-size:28px;padding:10px 34px}
+  ul.leaf{list-style:none}
+  ul.leaf li{position:relative;padding-left:40px;margin-bottom:12px}
+  ul.leaf li::before{content:"";position:absolute;left:0;top:.38em;width:22px;height:22px;
+     background:var(--green-2);border-radius:0 100% 0 100%;}
+  ul.leaf.gold li::before{background:var(--gold)}
+  strong{color:var(--green);font-weight:700}
+  .num{display:inline-grid;place-items:center;width:110px;height:100px;background:var(--gold);font-family:"Passion One";font-size:72px;color:var(--green)}
+  .caption{font-size:19px;color:var(--muted);margin-top:8px;font-style:italic}
+
+  /* decorative tiles */
+  .tiles{position:absolute;display:grid;gap:0;z-index:0;pointer-events:none}
+  .tiles svg{width:100px;height:100px;display:block}
+  .content{position:relative;z-index:1;height:100%}
+
+  /* photos */
+  .photo{object-fit:cover;display:block;width:100%;height:100%;border:6px solid var(--white);box-shadow:0 0 0 2px var(--sage-lt)}
+  .frame{position:relative}
+  .frame::after{content:"";position:absolute;width:70px;height:70px;background:var(--gold);right:-18px;bottom:-18px;z-index:-1}
+
+  /* layouts */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+  .split{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;height:100%}
+  .tight li{font-size:23px;margin-bottom:9px}
+  .zl>div{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:start;padding:7px 0;border-bottom:2px solid #e4ead0}
+  .zl b{background:var(--green);color:#fff;font-family:"Passion One",Impact,sans-serif;font-weight:400;font-size:22px;text-align:center;padding:3px 0}
+  .zl p{font-size:18px;line-height:1.28}
+  .zl p+p{margin-top:3px}
+  .zl i{font-style:normal;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;padding:1px 7px;margin-right:7px;vertical-align:1px}
+  .zl i.now{background:#e4ead0;color:var(--sage)}
+  .zl i.chg{background:var(--gold);color:var(--green)}
+  .card{background:#f7f9ea;border-left:10px solid var(--green-2);padding:22px 28px}
+  .card.gold{border-left-color:var(--gold);background:#fffaf0}
+
+  table{border-collapse:collapse;width:100%;font-size:25px}
+  th{background:var(--green);color:#fff;text-align:left;padding:10px 16px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:19px}
+  td{padding:13px 16px;border-bottom:2px solid #e4ead0;vertical-align:top;line-height:1.3}
+  tr:nth-child(even) td{background:#f8faee}
+  td:first-child,td.t{font-weight:700;color:var(--green);white-space:nowrap}
+
+  /* chrome */
+  #counter{position:fixed;right:22px;bottom:16px;font:600 15px "Barlow";color:var(--green);background:rgba(255,255,255,.85);padding:6px 12px;border-radius:20px;z-index:10}
+  #progress{position:fixed;left:0;bottom:0;height:5px;background:var(--gold);z-index:10;transition:width .3s}
+  #hint{position:fixed;left:22px;bottom:16px;font:500 14px "Barlow";color:var(--muted);z-index:10;transition:opacity 1s}
+  @media print{
+    html,body{overflow:visible;background:#fff}
+    #viewport{position:static;display:block}
+    #deck{transform:none!important}
+    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;box-shadow:none}
+    #counter,#progress,#hint{display:none}
+    @page{size:1600px 900px;margin:0}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== decorative tile library (geometric garden motifs) ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- quarter circle on olive -->
+    <symbol id="t-quarter" viewBox="0 0 100 100"><rect width="100" height="100" fill="#c8d3a4"/><path d="M0 100 A100 100 0 0 1 100 0 L100 100Z" fill="#405a2b"/></symbol>
+    <!-- wheat leaf on sage -->
+    <symbol id="t-wheat" viewBox="0 0 100 100"><rect width="100" height="100" fill="#6c7f70"/>
+      <g fill="#eef2c8"><path d="M50 18c6 6 6 14 0 20-6-6-6-14 0-20z"/><path d="M48 44c-10 0-16-6-18-14 10 0 16 6 18 14z"/><path d="M52 44c10 0 16-6 18-14-10 0-16 6-18 14z"/><path d="M48 60c-10 0-16-6-18-14 10 0 16 6 18 14z"/><path d="M52 60c10 0 16-6 18-14-10 0-16 6-18 14z"/><path d="M48 76c-10 0-16-6-18-14 10 0 16 6 18 14z"/><path d="M52 76c10 0 16-6 18-14-10 0-16 6-18 14z"/><rect x="49" y="40" width="2" height="46"/></g></symbol>
+    <!-- sunflower on white -->
+    <symbol id="t-sun" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/>
+      <g fill="#f4c74a" transform="translate(50 50)">
+        <ellipse rx="7" ry="20" cy="-22"/><ellipse rx="7" ry="20" cy="-22" transform="rotate(45)"/><ellipse rx="7" ry="20" cy="-22" transform="rotate(90)"/><ellipse rx="7" ry="20" cy="-22" transform="rotate(135)"/><ellipse rx="7" ry="20" cy="-22" transform="rotate(180)"/><ellipse rx="7" ry="20" cy="-22" transform="rotate(225)"/><ellipse rx="7" ry="20" cy="-22" transform="rotate(270)"/><ellipse rx="7" ry="20" cy="-22" transform="rotate(315)"/>
+      </g><circle cx="50" cy="50" r="11" fill="#fff"/><circle cx="50" cy="50" r="8" fill="#f4c74a"/></symbol>
+    <!-- four petals gold -->
+    <symbol id="t-petal" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fbe7a1"/>
+      <g fill="#f4c74a"><path d="M50 50C50 22 72 6 94 6 94 28 78 50 50 50z"/><path d="M50 50C50 78 28 94 6 94 6 72 22 50 50 50z"/><path d="M50 50C22 50 6 28 6 6 28 6 50 22 50 50z"/><path d="M50 50C78 50 94 72 94 94 72 94 50 78 50 50z"/></g></symbol>
+    <!-- half circles -->
+    <symbol id="t-halves" viewBox="0 0 100 100"><rect width="100" height="100" fill="#eef2c8"/><path d="M0 0A50 50 0 0 1 0 100Z" fill="#c8d3a4"/><path d="M100 0A50 50 0 0 0 100 100Z" fill="#6c7f70"/></symbol>
+    <!-- sprout on gold -->
+    <symbol id="t-sprout" viewBox="0 0 100 100"><rect width="100" height="100" fill="#f4c74a"/>
+      <path d="M50 88V48" stroke="#405a2b" stroke-width="5"/><path d="M50 56C26 56 14 40 14 20c22 0 36 14 36 36z" fill="#405a2b"/><path d="M50 56c24 0 36-16 36-36-22 0-36 14-36 36z" fill="#5d7a3c"/></symbol>
+    <!-- big flower disc -->
+    <symbol id="t-disc" viewBox="0 0 100 100"><rect width="100" height="100" fill="#405a2b"/><circle cx="50" cy="50" r="42" fill="#eef2c8"/><circle cx="50" cy="50" r="26" fill="#f4c74a"/></symbol>
+    <!-- leaf pair on sage -->
+    <symbol id="t-leaves" viewBox="0 0 100 100"><rect width="100" height="100" fill="#c8d3a4"/><path d="M8 92C8 46 46 8 92 8 92 54 54 92 8 92z" fill="#6c7f70"/><path d="M8 92 92 8" stroke="#c8d3a4" stroke-width="3"/></symbol>
+    <!-- plain circle -->
+    <symbol id="t-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="#eef2c8"/></symbol>
+    <symbol id="t-blank" viewBox="0 0 100 100"></symbol>
+  </defs>
+</svg>
+
+<div id="viewport"><div id="deck">
+
+<!-- ========== 1. TITLE ========== -->
+<section class="slide" style="padding:0">
+  <div class="tiles" style="left:0;top:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-halves"/></svg><svg><use href="#t-wheat"/></svg>
+    <svg><use href="#t-sun"/></svg><svg><use href="#t-blank"/></svg>
+  </div>
+  <div class="tiles" style="left:0;bottom:0;grid-template-columns:repeat(3,100px)">
+    <svg><use href="#t-leaves"/></svg><svg><use href="#t-sprout"/></svg><svg><use href="#t-disc"/></svg>
+  </div>
+  <div class="content" style="display:grid;grid-template-columns:1fr 620px;height:100%">
+    <div style="padding:120px 40px 0 150px;display:flex;flex-direction:column;justify-content:center;gap:28px;margin-top:-60px">
+      <div class="bar" style="align-self:flex-start;font-size:24px">HORT 54C · Irrigation Practices · Final Project</div>
+      <h1>Permaculture<br>Garden<br><span style="color:var(--green-2)">Fruit Trees</span></h1>
+      <p style="font-size:26px;color:var(--muted);max-width:640px">Irrigation assessment and recommendations for the fruit tree area of the Foothill College permaculture garden</p>
+      <div style="margin-top:6px">
+        <p style="font-weight:700;color:var(--green);font-size:30px">Carolyn Smith · Pat Monahan · Kat Liger · Wendy Yu</p>
+        <p style="font-size:22px;color:var(--muted)">Environmental Horticulture, Foothill College · Prof. Brennan Bird · December 2, 2026</p>
+      </div>
+    </div>
+    <div style="position:relative;height:100%">
+      <img src="img/garden.jpg" alt="The permaculture garden in autumn" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+      <div class="tiles" style="left:-100px;top:0;grid-template-columns:repeat(1,100px)">
+        <svg><use href="#t-petal"/></svg><svg><use href="#t-quarter"/></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 2. ASSIGNED AREA ========== -->
+<section class="slide">
+  <div class="tiles" style="right:0;top:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-petal"/></svg><svg><use href="#t-wheat"/></svg>
+  </div>
+  <div class="content split">
+    <div>
+      <div class="num" style="margin-bottom:22px">01</div>
+      <h2>Our Garden Area</h2>
+      <div class="bar" style="margin-bottom:34px">Permaculture garden · Foothill horticulture yard</div>
+      <p style="margin-bottom:22px">Our focus is the irrigation for the <strong>37 fruit trees</strong> in the garden.</p>
+      <ul class="leaf">
+        <li>4 raised beds, 5 in-ground beds and a keyhole garden</li>
+        <li>Large perennial / pollinator garden: salvia, milkweed, goldenrod, comfrey, rosemary, lavender</li>
+        <li>Strawberry patches, perennials and a compost area</li>
+        <li>Relatively flat site: <strong>less than 5% slope</strong></li>
+      </ul>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px;height:720px;margin-top:20px">
+      <div class="frame"><img class="photo" src="img/apples.jpg" alt="Apple trees with lavender and strawberries"><div class="caption">Apple trees with lavender &amp; strawberries</div></div>
+      <div class="frame"><img class="photo" src="img/fig.jpg" alt="Fig tree after rejuvenation prune"><div class="caption">Fig tree after a hard prune</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 3. EXISTING SYSTEM ========== -->
+<section class="slide">
+  <div class="tiles" style="left:0;bottom:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-sun"/></svg><svg><use href="#t-blank"/></svg>
+    <svg><use href="#t-quarter"/></svg><svg><use href="#t-sprout"/></svg>
+  </div>
+  <div class="content split">
+    <div>
+      <div class="num" style="margin-bottom:22px">02</div>
+      <h2>Existing Irrigation System</h2>
+      <ul class="leaf" style="margin-top:26px">
+        <li><strong>4 water mains</strong> near the corners of the lot; 3 have spigots</li>
+        <li><strong>7 manifold boxes</strong> housing <strong>12 zones</strong> (zones 4 &amp; 7 not in use)</li>
+        <li><strong>Hunter valves</strong> with filters, set to <strong>40 psi</strong></li>
+        <li><strong>½″ solid lateral lines</strong> feeding <strong>½″ in-line drip</strong>: 0.9 GPH emitters every 12″</li>
+        <li>Controller powered from the light pole by the shed</li>
+        <li>Only in-line emitters: no bubblers, micro-tubing or ball valves to vary flow</li>
+      </ul>
+    </div>
+    <div style="display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:50px;height:690px">
+      <div class="frame"><img class="photo" src="img/manifolds.jpg" alt="Manifold boxes for zones 1-7"><div class="caption" style="position:absolute;bottom:-34px">Manifold boxes for zones 1–7, by the shed</div></div>
+      <div class="frame"><img class="photo" src="img/dripline.jpg" alt="Drip line placement"><div class="caption" style="position:absolute;bottom:-34px">In-line drip placement</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4. HYDROZONES TODAY ========== -->
+<section class="slide">
+  <div class="tiles" style="right:0;top:0;grid-template-columns:repeat(1,100px)">
+    <svg><use href="#t-leaves"/></svg><svg><use href="#t-dot"/></svg>
+  </div>
+  <div class="content">
+    <h2>Current Hydrozones</h2>
+    <div class="bar" style="margin-bottom:30px">Many zones mix plants with very different water needs</div>
+    <table>
+      <tr><th style="width:170px">Zone</th><th>What it waters today</th><th style="width:420px">Issue</th></tr>
+      <tr><td>Zone 3</td><td>Rose, citrus, peach, pineapple guava, cherimoya, white sapote, casimiroa, fig</td><td>Eight very different plants on one valve</td></tr>
+      <tr><td>Zone 6</td><td>Apple trees, lavender, strawberries; zig-zag in-line drip</td><td>Lavender and strawberries need far less water than apples</td></tr>
+      <tr><td>Zone 8</td><td>Small in-ground bed: strawberries, geraniums, chard</td><td>Small zone with room to take on more</td></tr>
+      <tr><td>Zone 10</td><td>Plum, young avocado, three in-ground beds</td><td>Young avocado and mature plum have different needs</td></tr>
+      <tr><td>Zone 11</td><td>Fig, pomegranate, pineapple guava, apricot, peach, grafted stone fruit</td><td>Mixes evergreen and deciduous trees</td></tr>
+      <tr><td>Zone 12</td><td>Four raised beds and the new circular in-ground bed</td><td>Works as is; can absorb more beds</td></tr>
+      <tr><td>Zones 4 &amp; 7</td><td>Not in use</td><td>Open capacity</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ========== 5. IRRIGATION MAP ========== -->
+<section class="slide" style="padding:60px 110px">
+  <div class="tiles" style="left:0;top:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-wheat"/></svg><svg><use href="#t-petal"/></svg>
+  </div>
+  <div class="content" style="display:grid;grid-template-columns:1fr 640px;gap:70px;align-items:center">
+    <div style="padding-left:80px">
+      <div class="num" style="margin-bottom:22px">03</div>
+      <h2>Our Irrigation Map</h2>
+      <div class="bar" style="margin-bottom:34px">Redrawn from our site survey</div>
+      <ul class="leaf">
+        <li>The map posted on site was <strong>dated, incomplete and incorrect</strong></li>
+        <li>We traced the manifold boxes, mains and zones and drew an updated map</li>
+        <li>Shows plant locations, zone boundaries, mains and the <strong>pipe breaks</strong> we found</li>
+        <li>One buried manifold box near the keyhole garden is still <strong>unidentified</strong></li>
+      </ul>
+    </div>
+    <div class="frame" style="height:760px"><img class="photo" src="img/map-current.jpg" alt="Current irrigation map" style="object-fit:contain;background:#fff"></div>
+  </div>
+</section>
+
+<!-- ========== 6. PROBLEMS WITH SITE ========== -->
+<section class="slide">
+  <div class="tiles" style="right:0;top:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-sprout"/></svg><svg><use href="#t-quarter"/></svg>
+  </div>
+  <div class="content">
+    <h2>Problems with Site</h2>
+    <div class="bar" style="margin-bottom:30px">What we found during the assessment</div>
+    <div class="tight" style="display:grid;grid-template-columns:1fr 1fr 560px;gap:44px">
+      <div>
+        <h3>Irrigation</h3>
+        <ul class="leaf gold">
+          <li><strong>Zone 2:</strong> broken pipe</li>
+          <li><strong>Zones 6 &amp; 11:</strong> leaking lines</li>
+          <li>Manifold boxes full of dirt and debris</li>
+          <li>Buried, unidentified manifold box</li>
+          <li>Many buried, interconnected lines we couldn't trace</li>
+          <li>Water possibly shut off in July/Aug, leaving trees stressed</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Planting &amp; layout</h3>
+        <ul class="leaf gold">
+          <li><strong>Trees too close:</strong> peach on apricot, pomegranates, apples, fig by a planter</li>
+          <li><strong>Mismatched water needs</strong> share zones (apples / lavender / strawberries, plum / avocado)</li>
+        </ul>
+        <div style="margin-top:34px;display:flex;align-items:center;gap:14px">
+          <div style="background:var(--gold);padding:14px 22px;font-family:'Passion One',Impact,sans-serif;font-size:40px;line-height:1;color:var(--green);text-transform:uppercase">Simple and<br>quick fixes</div>
+          <svg width="120" height="70" viewBox="0 0 120 70" aria-hidden="true"><path d="M4 50 C40 50 64 30 100 24" fill="none" stroke="#405a2b" stroke-width="7" stroke-linecap="round"/><path d="M84 8 L112 22 L90 44" fill="none" stroke="#405a2b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;height:560px">
+        <div><img class="photo" src="img/zone2-break.jpg" style="height:520px" alt="Zone 2 pipe break"><div class="caption">Zone 2 break</div></div>
+        <div><img class="photo" src="img/zone6-leak.jpg" style="height:520px" alt="Zone 6 leak"><div class="caption">Zone 6 leak</div></div>
+        <div><img class="photo" src="img/zone11-leak.jpg" style="height:520px" alt="Zone 11 leak"><div class="caption">Zone 11 leak</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7. SUGGESTIONS ========== -->
+<section class="slide">
+  <div class="tiles" style="left:0;bottom:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-dot"/></svg><svg><use href="#t-blank"/></svg>
+    <svg><use href="#t-leaves"/></svg><svg><use href="#t-sun"/></svg>
+  </div>
+  <div class="tiles" style="right:0;top:0;grid-template-columns:repeat(1,100px)">
+    <svg><use href="#t-petal"/></svg>
+  </div>
+  <div class="content">
+    <div style="display:flex;align-items:center;gap:30px;margin-bottom:10px"><div class="num">04</div><h2 style="margin:0">Suggestions</h2></div>
+    <div class="bar" style="margin:14px 0 34px">Quick fixes before spring, then a better long-term layout</div>
+    <div class="two">
+      <div class="card gold">
+        <h3>Short-term: before turning the system on</h3>
+        <ul class="leaf gold">
+          <li>Fix the broken and leaking pipes in <strong>zones 2, 6 and 11</strong></li>
+          <li>Clean out the manifold boxes</li>
+          <li>Build <strong>berms</strong> around each tree; re-lay emitters to match the drip line</li>
+          <li>Add mulch where needed</li>
+          <li>Prune trees and the rose bush; clear dead and overgrown shrubs</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Long-term</h3>
+        <ul class="leaf">
+          <li><strong>Move the avocado</strong> to the fence near the other avocado (replace the failing salvia)</li>
+          <li><strong>Remove the peach</strong> crowding the apricot</li>
+          <li><strong>Move one pineapple guava</strong> to join the others</li>
+          <li><strong>Thin the apples</strong> by 1–2 (now 6–8 ft apart)</li>
+          <li><strong>Move lavender &amp; strawberries</strong> out of the apple drip lines</li>
+          <li><strong>Reconfigure hydrozones</strong> and <strong>update the map</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 9. PRE / POST MAP ========== -->
+<section class="slide" style="padding:36px 60px">
+  <div class="content" style="display:grid;grid-template-columns:852px 1fr;gap:36px">
+    <div style="display:grid;grid-template-columns:414px 414px;gap:24px;align-content:center">
+      <div>
+        <div class="bar" style="font-size:18px;padding:6px 16px;margin-bottom:10px;background:var(--sage);color:#fff">BEFORE · CURRENT ZONES</div>
+        <img class="photo" src="img/map-current.jpg" alt="Current irrigation map" style="height:560px;object-fit:contain;background:#fff">
+      </div>
+      <div>
+        <div class="bar" style="font-size:18px;padding:6px 16px;margin-bottom:10px;background:var(--gold)">AFTER · PROPOSED ZONES</div>
+        <img class="photo" src="img/map-proposed.jpg" alt="Proposed irrigation map" style="height:560px;object-fit:contain;background:#fff">
+      </div>
+    </div>
+    <div>
+      <h2 style="font-size:52px;margin-bottom:4px">Pre vs. Post</h2>
+      <p style="font-size:19px;color:var(--muted);margin-bottom:12px">Avocado moves to the fence, extra peach comes out, and zones are regrouped by water need.</p>
+      <div class="zl">
+        <div><b>Z3</b><div><p>Only cherimoya, white sapote, casimiroa and fig. Rose and citrus move to <strong>zone 8</strong>, peach to <strong>zone 10</strong>, and the pineapple guava is replanted with the others on <strong>zone 11</strong>.</p></div></div>
+        <div><b>Z6</b><div><p><i class="now">Now</i>Apple trees, lavender and strawberries. The in-line emitter line runs zig-zag over a broad area.</p><p><i class="chg">Change</i>One lateral line surrounding the trees at the peripheral drip lines, plus a center line with <strong>bubblers</strong> covering multiple tree drip lines. A line from zone 8 irrigates the strawberries.</p></div></div>
+        <div><b>Z8</b><div><p><i class="now">Now</i>A small in-ground bed with strawberries, geraniums and chard.</p><p><i class="chg">Change</i>Expand to the nearby rose bush, citrus tree, the strawberries near the apple trees, and the passion fruit.</p></div></div>
+        <div><b>Z10</b><div><p><i class="now">Now</i>Plum tree, avocado tree and three in-ground beds.</p><p><i class="chg">Change</i>Major change: cover all stone-fruit trees (plum, apricot, grafted fruit trees), expanded right of the pathway to include the peach, with space for new rootstock to graft in the future.</p></div></div>
+        <div><b>Z11</b><div><p><i class="now">Now</i>Fig, pomegranate, pineapple guava, apricot, peach and grafted stone fruit trees.</p><p><i class="chg">Change</i>Fig, pomegranate and pineapple guava only. Divide the lateral lines so a <strong>ball valve</strong> can shut off deciduous trees in winter to save water.</p></div></div>
+        <div><b>Z12</b><div><p><i class="now">Now</i>Four raised beds and the new circular in-ground bed near the pathway.</p><p><i class="chg">Change</i>Add the three in-ground beds now on zone 10. Consider another zone for beds if necessary.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 11. HANDS-ON WORK ========== -->
+<section class="slide">
+  <div class="tiles" style="right:0;top:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-leaves"/></svg><svg><use href="#t-disc"/></svg>
+  </div>
+  <div class="content split">
+    <div>
+      <div class="num" style="margin-bottom:22px">05</div>
+      <h2>Hands-On Work &amp; Results</h2>
+      <div class="bar" style="margin-bottom:30px">Site survey done; repairs still to come</div>
+      <h3>What we did</h3>
+      <ul class="leaf" style="margin-bottom:24px">
+        <li>Surveyed the garden and opened the manifold boxes</li>
+        <li>Traced zones and redrew the irrigation map</li>
+        <li>Found the 3 breaks and leaks (zones 2, 6, 11)</li>
+        <li>Researched water needs for every tree type</li>
+      </ul>
+      <h3>Results</h3>
+      <ul class="leaf gold">
+        <li>Due to time limits, <strong>no repairs were completed</strong> this quarter</li>
+        <li>Top priority: fix the broken and leaking pipes before spring start-up</li>
+      </ul>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;height:720px;margin-top:20px">
+      <div class="frame"><img class="photo" src="img/manifold-closeup.jpg" alt="Close-up of manifold box"><div class="caption">Inside a manifold box</div></div>
+      <div class="frame"><img class="photo" src="img/unidentified-box.jpg" alt="Unidentified buried manifold box"><div class="caption">The unidentified buried box</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 12. SUMMARY / THANK YOU ========== -->
+<section class="slide" style="padding:0">
+  <div class="tiles" style="left:0;top:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-halves"/></svg><svg><use href="#t-wheat"/></svg>
+    <svg><use href="#t-sun"/></svg><svg><use href="#t-blank"/></svg>
+  </div>
+  <div class="tiles" style="right:0;top:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-petal"/></svg><svg><use href="#t-sprout"/></svg>
+    <svg><use href="#t-blank"/></svg><svg><use href="#t-quarter"/></svg>
+  </div>
+  <div class="tiles" style="left:0;bottom:0;grid-template-columns:repeat(3,100px)">
+    <svg><use href="#t-blank"/></svg><svg><use href="#t-dot"/></svg><svg><use href="#t-blank"/></svg>
+    <svg><use href="#t-leaves"/></svg><svg><use href="#t-sprout"/></svg><svg><use href="#t-disc"/></svg>
+  </div>
+  <div class="tiles" style="right:0;bottom:0;grid-template-columns:repeat(2,100px)">
+    <svg><use href="#t-sun"/></svg><svg><use href="#t-blank"/></svg>
+    <svg><use href="#t-wheat"/></svg><svg><use href="#t-halves"/></svg>
+  </div>
+  <div class="content" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:30px;padding:0 260px">
+    <div class="num">06</div>
+    <h1 style="font-size:104px">Design Before<br>You Dig</h1>
+    <div class="bar">Final summary</div>
+    <p style="font-size:28px;max-width:1080px">The most important item we took away from the review of the irrigation system for the permaculture garden is the importance of design (planting and irrigation) prior to installation. Careful hydro zone planning and leaving open areas within the irrigation system should provide enough flexibility to accommodate future plantings, increase water efficiency, and improve plant health.</p>
+    <p style="font-family:'Passion One';font-size:52px;color:var(--green-2);margin-top:10px">THANK YOU! QUESTIONS?</p>
+  </div>
+</section>
+
+</div></div>
+
+<div id="progress"></div>
+<div id="counter"></div>
+<div id="hint">← → or click to navigate · F for fullscreen</div>
+
+<script>
+(function(){
+  const deck=document.getElementById('deck');
+  const slides=[...document.querySelectorAll('.slide')];
+  const counter=document.getElementById('counter');
+  const progress=document.getElementById('progress');
+  let i=0;
+  const fromHash=parseInt(location.hash.slice(1),10);
+  if(fromHash>=1&&fromHash<=slides.length) i=fromHash-1;
+
+  function fit(){
+    const s=Math.min(innerWidth/1600,innerHeight/900);
+    deck.style.transform='translate(-50%,-50%) scale('+s+')';
+  }
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    counter.textContent=(i+1)+' / '+slides.length;
+    progress.style.width=((i+1)/slides.length*100)+'%';
+    history.replaceState(null,'','#'+(i+1));
+  }
+  addEventListener('resize',fit);
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();show(i+1)}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1)}
+    else if(e.key==='Home')show(0);
+    else if(e.key==='End')show(slides.length-1);
+    else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  });
+  addEventListener('click',e=>{ (e.clientX<innerWidth/3)?show(i-1):show(i+1) });
+  let tx=null;
+  addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+  addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)show(dx<0?i+1:i-1);tx=null});
+  setTimeout(()=>document.getElementById('hint').style.opacity=0,4000);
+  fit();show(i);
+})();
+</script>
+</body>
+</html>
