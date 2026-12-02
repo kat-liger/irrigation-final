@@ -82,8 +82,10 @@
   @media print{
     html,body{overflow:visible;background:#fff}
     #viewport{position:static;display:block}
-    #deck{transform:none!important}
-    .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;box-shadow:none}
+    #deck{transform:none!important;position:static;height:auto}
+    .slide{position:relative;inset:auto;width:1600px;height:900px;opacity:1;visibility:visible;break-after:page;page-break-after:always;box-shadow:none;transition:none}
+    .slide:last-child{break-after:auto;page-break-after:auto}
+    html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     #counter,#progress,#hint{display:none}
     @page{size:1600px 900px;margin:0}
   }
